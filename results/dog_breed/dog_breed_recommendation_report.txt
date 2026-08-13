@@ -1,0 +1,79 @@
+======================================================================
+DOG BREED FAILURE MITIGATION RECOMMENDATION REPORT
+======================================================================
+
+Total misclassified samples: 3
+Taxonomy categories: 9
+
+----------------------------------------------------------------------
+Category: Similar Breed Error
+Failures: 0
+Percentage: 0.00%
+Cause: The model confuses dog breeds with visually similar appearance, body structure, coat pattern, or facial features.
+Strategy: Similar-breed augmentation + hard-example mining
+Recommendation: Increase training examples for visually similar breeds, apply targeted augmentation, and use hard-example mining for frequently confused breed pairs.
+
+----------------------------------------------------------------------
+Category: High Confidence Wrong Prediction
+Failures: 0
+Percentage: 0.00%
+Cause: The model produces an incorrect breed prediction with high confidence, indicating possible overconfidence.
+Strategy: Confidence calibration + hard-example training
+Recommendation: Apply confidence calibration, collect additional difficult examples, and train on confidently misclassified images.
+
+----------------------------------------------------------------------
+Category: Low Confidence Error
+Failures: 3
+Percentage: 100.00%
+Cause: The model is uncertain while making an incorrect breed prediction, suggesting weak or insufficient visual evidence.
+Strategy: Difficult-sample augmentation + representative data
+Recommendation: Add representative training images, use stronger but realistic augmentation, and include difficult examples during training.
+
+----------------------------------------------------------------------
+Category: Ambiguous Image Error
+Failures: 0
+Percentage: 0.00%
+Cause: The visual evidence does not clearly distinguish the correct dog breed from competing breeds.
+Strategy: Ambiguous-example augmentation + robust feature learning
+Recommendation: Increase the diversity of ambiguous examples and use augmentation that preserves breed-defining features.
+
+----------------------------------------------------------------------
+Category: Rare Class Error
+Failures: 0
+Percentage: 0.00%
+Cause: The affected breed has comparatively weaker representation or lower recall in the evaluation data.
+Strategy: Class balancing + targeted breed augmentation
+Recommendation: Use class-aware sampling, targeted augmentation, and additional examples for underrepresented or difficult breeds.
+
+----------------------------------------------------------------------
+Category: Background Confusion Error
+Failures: 0
+Percentage: 0.00%
+Cause: The model may be relying on background or contextual information instead of breed-specific visual features.
+Strategy: Background variation + object-focused learning
+Recommendation: Increase background diversity, use random cropping and object-focused augmentation, and encourage attention to the dog itself.
+
+----------------------------------------------------------------------
+Category: Pose / Occlusion Error
+Failures: 0
+Percentage: 0.00%
+Cause: The dog is viewed from a difficult pose or important breed-defining regions are partially hidden.
+Strategy: Pose diversity + occlusion-aware augmentation
+Recommendation: Add training images covering different poses and partial occlusions, and use realistic geometric augmentation.
+
+----------------------------------------------------------------------
+Category: Image Quality Error
+Failures: 0
+Percentage: 0.00%
+Cause: Low resolution, blur, poor lighting, compression, or other image-quality issues reduce useful visual information.
+Strategy: Image-quality preprocessing + robustness augmentation
+Recommendation: Improve image-quality preprocessing and include realistic blur, brightness, contrast, and resolution variations during training.
+
+----------------------------------------------------------------------
+Category: Other Classification Error
+Failures: 0
+Percentage: 0.00%
+Cause: The failure does not clearly match the other defined taxonomy categories.
+Strategy: Grad-CAM/SHAP review + targeted error analysis
+Recommendation: Inspect these samples using Grad-CAM and SHAP, identify recurring visual patterns, and refine the taxonomy or training data based on the observed causes.
+

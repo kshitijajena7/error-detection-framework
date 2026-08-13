@@ -1,0 +1,2 @@
+epoch,failure_type,severity,reason,recommendation,timestamp
+0,State & Device Mismatch,LOW,No GPU detected. Model will train on CPU. Training will be significantly slower.,"Install CUDA 11.2 + cuDNN 8.1, or use Google Colab GPU runtime.",2026-08-07T06:01:38Z

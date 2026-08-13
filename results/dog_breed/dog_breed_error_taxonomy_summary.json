@@ -1,0 +1,65 @@
+{
+  "dataset": {
+    "total_images": 967,
+    "training_images": 675,
+    "validation_images": 143,
+    "test_images": 149,
+    "number_of_classes": 10
+  },
+  "evaluation": {
+    "test_samples": 149,
+    "correct_predictions": 146,
+    "misclassified_samples": 3,
+    "accuracy": 0.9798657718120806
+  },
+  "taxonomy": [
+    "Similar Breed Error",
+    "High Confidence Wrong Prediction",
+    "Low Confidence Error",
+    "Ambiguous Image Error",
+    "Rare Class Error",
+    "Background Confusion Error",
+    "Pose / Occlusion Error",
+    "Image Quality Error",
+    "Other Classification Error"
+  ],
+  "hard_classes": [],
+  "category_distribution": {
+    "Similar Breed Error": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "High Confidence Wrong Prediction": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Low Confidence Error": {
+      "count": 3,
+      "percentage": 100.0
+    },
+    "Ambiguous Image Error": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Rare Class Error": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Background Confusion Error": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Pose / Occlusion Error": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Image Quality Error": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "Other Classification Error": {
+      "count": 0,
+      "percentage": 0.0
+    }
+  }
+}

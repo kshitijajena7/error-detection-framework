@@ -1,0 +1,29 @@
+DOG BREED SHAP EXPLAINABILITY REPORT
+============================================================
+
+Test samples       : 149
+Actual failures    : 3
+SHAP explanations  : 3
+Background samples : 20
+
+Failure 1
+  Sample      : 47
+  Actual      : Dachshund
+  Predicted   : Poodle
+  Confidence  : 0.3535
+  SHAP |mean| : 0.000852
+
+Failure 2
+  Sample      : 57
+  Actual      : Dachshund
+  Predicted   : Poodle
+  Confidence  : 0.3535
+  SHAP |mean| : 0.000733
+
+Failure 3
+  Sample      : 131
+  Actual      : Rottweiler
+  Predicted   : Poodle
+  Confidence  : 0.2917
+  SHAP |mean| : 0.001142
+

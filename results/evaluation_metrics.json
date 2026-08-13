@@ -1,0 +1,23 @@
+{
+  "overall": {
+    "accuracy": 0.8418,
+    "precision_macro": 0.8419376670020877,
+    "recall_macro": 0.8418000000000001,
+    "f1_macro": 0.8397991840576655,
+    "precision_weighted": 0.8419376670020878,
+    "recall_weighted": 0.8418,
+    "f1_weighted": 0.8397991840576656
+  },
+  "per_class_recall": {
+    "airplane": 0.851,
+    "automobile": 0.923,
+    "bird": 0.718,
+    "cat": 0.645,
+    "deer": 0.882,
+    "dog": 0.738,
+    "frog": 0.923,
+    "horse": 0.912,
+    "ship": 0.894,
+    "truck": 0.932
+  }
+}

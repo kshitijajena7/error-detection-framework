@@ -1,0 +1,7 @@
+failure_category,failure_count,failure_percentage,strategy,recommendation,total_test_samples,total_failures,correct_predictions,estimated_accuracy_percent
+High Confidence Wrong Prediction,543,34.32,Confidence calibration + hard-example mining,"Use confidence calibration, hard-example mining, and additional training on confidently misclassified samples.",10000,1582,8418,84.18
+Similar Object Error,538,34.01,Targeted augmentation + discriminative feature learning,"Increase training examples for visually similar classes, apply targeted data augmentation, and improve feature discrimination using additional convolutional capacity.",10000,1582,8418,84.18
+Rare Class Error,173,10.94,Class balancing + targeted augmentation,"Increase representation of difficult classes through class-aware sampling, augmentation, and balanced training.",10000,1582,8418,84.18
+Ambiguous Image Error,131,8.28,Preprocessing + robust augmentation,Use stronger image preprocessing and augmentation while retaining diverse examples of ambiguous visual patterns.,10000,1582,8418,84.18
+Background Confusion Error,129,8.15,Background augmentation + object-focused learning,"Use background variation, random cropping, and augmentation to encourage the model to focus on object-relevant features.",10000,1582,8418,84.18
+Low Confidence Error,68,4.3,Data augmentation + difficult-sample training,Improve training with additional representative examples and stronger augmentation for difficult samples.,10000,1582,8418,84.18

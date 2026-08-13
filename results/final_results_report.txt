@@ -1,0 +1,70 @@
+========================================================================
+FINAL RESULTS SUMMARY
+Failure Analysis and Explainability Framework for Deep Learning Models
+========================================================================
+
+1. OVERALL MODEL RESULTS
+------------------------------------------------------------------------
+Total CIFAR-10 test samples : 10,000
+Total failures              : 1,582
+Correct predictions         : 8,418
+Estimated accuracy          : 84.18%
+
+2. FAILURE CATEGORY DISTRIBUTION
+------------------------------------------------------------------------
+High Confidence Wrong Prediction: 543 failures (34.32%)
+Similar Object Error: 538 failures (34.01%)
+Rare Class Error: 173 failures (10.94%)
+Ambiguous Image Error: 131 failures (8.28%)
+Background Confusion Error: 129 failures (8.15%)
+Low Confidence Error: 68 failures (4.30%)
+
+3. DOMINANT FAILURE PATTERNS
+------------------------------------------------------------------------
+The most frequent failure category was High Confidence Wrong Prediction, accounting for 543 failures (34.32% of categorized failures).
+The second most frequent category was Similar Object Error, with 538 failures (34.01%).
+
+4. MITIGATION RECOMMENDATIONS
+------------------------------------------------------------------------
+
+High Confidence Wrong Prediction
+Strategy       : Confidence calibration + hard-example mining
+Recommendation : Use confidence calibration, hard-example mining, and additional training on confidently misclassified samples.
+
+Similar Object Error
+Strategy       : Targeted augmentation + discriminative feature learning
+Recommendation : Increase training examples for visually similar classes, apply targeted data augmentation, and improve feature discrimination using additional convolutional capacity.
+
+Rare Class Error
+Strategy       : Class balancing + targeted augmentation
+Recommendation : Increase representation of difficult classes through class-aware sampling, augmentation, and balanced training.
+
+Ambiguous Image Error
+Strategy       : Preprocessing + robust augmentation
+Recommendation : Use stronger image preprocessing and augmentation while retaining diverse examples of ambiguous visual patterns.
+
+Background Confusion Error
+Strategy       : Background augmentation + object-focused learning
+Recommendation : Use background variation, random cropping, and augmentation to encourage the model to focus on object-relevant features.
+
+Low Confidence Error
+Strategy       : Data augmentation + difficult-sample training
+Recommendation : Improve training with additional representative examples and stronger augmentation for difficult samples.
+
+5. EXPLAINABILITY RESULTS
+------------------------------------------------------------------------
+Grad-CAM explanations were generated for correctly and incorrectly classified CIFAR-10 samples to visualize spatial regions influencing the CNN predictions.
+
+SHAP explanations were generated using GradientExplainer to provide feature-level attribution for selected test images.
+
+6. OUTPUT ARTIFACTS
+------------------------------------------------------------------------
+Failure analysis figures : results/figures/analysis/
+Grad-CAM figures          : results/figures/gradcam/
+SHAP figures              : results/figures/shap/
+Failure recommendations   : results/recommendation_summary.csv
+Final consolidated CSV    : results/final_results_summary.csv
+
+========================================================================
+END OF FINAL RESULTS SUMMARY
+========================================================================

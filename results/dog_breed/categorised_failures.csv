@@ -1,0 +1,4 @@
+sample_index,actual_index,actual_class,predicted_index,predicted_class,confidence,margin,correct,prob_Beagle,prob_Boxer,prob_Bulldog,prob_Dachshund,prob_German_Shepherd,prob_Golden_Retriever,prob_Labrador_Retriever,prob_Poodle,prob_Rottweiler,prob_Yorkshire_Terrier,error_category
+47,3,Dachshund,7,Poodle,0.35349908,0.06869438,False,0.017104413,0.017109673,0.033759374,0.2848047,0.024350127,0.006999749,0.1927039,0.35349908,0.035064586,0.03460441,Low Confidence Error
+57,3,Dachshund,7,Poodle,0.35349908,0.06869438,False,0.017104413,0.017109673,0.033759374,0.2848047,0.024350127,0.006999749,0.1927039,0.35349908,0.035064586,0.03460441,Low Confidence Error
+131,8,Rottweiler,7,Poodle,0.29173413,0.035873294,False,0.25586084,0.18114646,0.021459822,0.15935892,0.00919799,0.048926715,0.0038348674,0.29173413,0.023436077,0.005044233,Low Confidence Error

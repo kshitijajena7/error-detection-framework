@@ -1,0 +1,16 @@
+                    precision    recall  f1-score   support
+
+            Beagle     1.0000    1.0000    1.0000        15
+             Boxer     1.0000    1.0000    1.0000        15
+           Bulldog     1.0000    1.0000    1.0000        15
+         Dachshund     1.0000    0.8667    0.9286        15
+   German_Shepherd     1.0000    1.0000    1.0000        15
+  Golden_Retriever     1.0000    1.0000    1.0000        15
+Labrador_Retriever     1.0000    1.0000    1.0000        15
+            Poodle     0.8333    1.0000    0.9091        15
+        Rottweiler     1.0000    0.9286    0.9630        14
+ Yorkshire_Terrier     1.0000    1.0000    1.0000        15
+
+          accuracy                         0.9799       149
+         macro avg     0.9833    0.9795    0.9801       149
+      weighted avg     0.9832    0.9799    0.9802       149

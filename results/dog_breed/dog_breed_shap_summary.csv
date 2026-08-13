@@ -1,0 +1,4 @@
+failure_number,sample_index,actual_class,predicted_class,confidence,shap_min,shap_max,shap_mean,shap_abs_mean,figure
+1,47,Dachshund,Poodle,0.35349908471107483,-0.009651613188907504,0.014406348811462522,8.970823582032993e-06,0.0008520279615558662,D:\Error_detection_Project\MachineLearningFailureAnalysis\results\figures\dog_breeds\shap\failure_01_sample_047.png
+2,57,Dachshund,Poodle,0.35349908471107483,-0.010772740701213479,0.011379686882719398,1.418108332286492e-05,0.0007328064050880038,D:\Error_detection_Project\MachineLearningFailureAnalysis\results\figures\dog_breeds\shap\failure_02_sample_057.png
+3,131,Rottweiler,Poodle,0.29173412919044495,-0.013699567061848938,0.015545241418294609,5.6414509054445155e-06,0.0011420130442151278,D:\Error_detection_Project\MachineLearningFailureAnalysis\results\figures\dog_breeds\shap\failure_03_sample_131.png

@@ -1,0 +1,17 @@
+{
+  "epoch": 0,
+  "timestamp": "2026-08-07T06:01:38Z",
+  "metrics": {},
+  "gradient_norm": null,
+  "failures": [
+    {
+      "epoch": 0,
+      "failure_type": "State & Device Mismatch",
+      "severity": "LOW",
+      "reason": "No GPU detected. Model will train on CPU. Training will be significantly slower.",
+      "recommendation": "Install CUDA 11.2 + cuDNN 8.1, or use Google Colab GPU runtime.",
+      "timestamp": "2026-08-07T06:01:38Z"
+    }
+  ],
+  "healthy": false
+}

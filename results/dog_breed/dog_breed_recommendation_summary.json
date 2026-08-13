@@ -1,0 +1,79 @@
+{
+    "dataset": "Dog Breed Dataset",
+    "total_failures": 3,
+    "taxonomy_categories": 9,
+    "recommendations": [
+        {
+            "error_category": "Similar Breed Error",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "The model confuses dog breeds with visually similar appearance, body structure, coat pattern, or facial features.",
+            "mitigation_strategy": "Similar-breed augmentation + hard-example mining",
+            "recommendation": "Increase training examples for visually similar breeds, apply targeted augmentation, and use hard-example mining for frequently confused breed pairs."
+        },
+        {
+            "error_category": "High Confidence Wrong Prediction",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "The model produces an incorrect breed prediction with high confidence, indicating possible overconfidence.",
+            "mitigation_strategy": "Confidence calibration + hard-example training",
+            "recommendation": "Apply confidence calibration, collect additional difficult examples, and train on confidently misclassified images."
+        },
+        {
+            "error_category": "Low Confidence Error",
+            "failure_count": 3,
+            "percentage": 100.0,
+            "failure_cause": "The model is uncertain while making an incorrect breed prediction, suggesting weak or insufficient visual evidence.",
+            "mitigation_strategy": "Difficult-sample augmentation + representative data",
+            "recommendation": "Add representative training images, use stronger but realistic augmentation, and include difficult examples during training."
+        },
+        {
+            "error_category": "Ambiguous Image Error",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "The visual evidence does not clearly distinguish the correct dog breed from competing breeds.",
+            "mitigation_strategy": "Ambiguous-example augmentation + robust feature learning",
+            "recommendation": "Increase the diversity of ambiguous examples and use augmentation that preserves breed-defining features."
+        },
+        {
+            "error_category": "Rare Class Error",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "The affected breed has comparatively weaker representation or lower recall in the evaluation data.",
+            "mitigation_strategy": "Class balancing + targeted breed augmentation",
+            "recommendation": "Use class-aware sampling, targeted augmentation, and additional examples for underrepresented or difficult breeds."
+        },
+        {
+            "error_category": "Background Confusion Error",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "The model may be relying on background or contextual information instead of breed-specific visual features.",
+            "mitigation_strategy": "Background variation + object-focused learning",
+            "recommendation": "Increase background diversity, use random cropping and object-focused augmentation, and encourage attention to the dog itself."
+        },
+        {
+            "error_category": "Pose / Occlusion Error",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "The dog is viewed from a difficult pose or important breed-defining regions are partially hidden.",
+            "mitigation_strategy": "Pose diversity + occlusion-aware augmentation",
+            "recommendation": "Add training images covering different poses and partial occlusions, and use realistic geometric augmentation."
+        },
+        {
+            "error_category": "Image Quality Error",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "Low resolution, blur, poor lighting, compression, or other image-quality issues reduce useful visual information.",
+            "mitigation_strategy": "Image-quality preprocessing + robustness augmentation",
+            "recommendation": "Improve image-quality preprocessing and include realistic blur, brightness, contrast, and resolution variations during training."
+        },
+        {
+            "error_category": "Other Classification Error",
+            "failure_count": 0,
+            "percentage": 0.0,
+            "failure_cause": "The failure does not clearly match the other defined taxonomy categories.",
+            "mitigation_strategy": "Grad-CAM/SHAP review + targeted error analysis",
+            "recommendation": "Inspect these samples using Grad-CAM and SHAP, identify recurring visual patterns, and refine the taxonomy or training data based on the observed causes."
+        }
+    ]
+}

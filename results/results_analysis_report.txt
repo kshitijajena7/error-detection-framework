@@ -1,0 +1,37 @@
+CIFAR-10 FAILURE ANALYSIS REPORT
+============================================================
+
+OVERALL PERFORMANCE
+------------------------------------------------------------
+Total test samples : 10000
+Correct predictions : 8418
+Incorrect predictions : 1582
+Accuracy : 0.8418
+Failure rate : 0.1582
+
+CONFIDENCE ANALYSIS
+------------------------------------------------------------
+Mean confidence - correct : 0.9423
+Mean confidence - incorrect : 0.7209
+
+FAILURE CATEGORY DISTRIBUTION
+------------------------------------------------------------
+Similar Object Error: 538 (34.01%)
+High Confidence Wrong Prediction: 543 (34.32%)
+Low Confidence Error: 68 (4.30%)
+Ambiguous Image Error: 131 (8.28%)
+Rare Class Error: 173 (10.94%)
+Background Confusion Error: 129 (8.15%)
+
+PER-CLASS RECALL
+------------------------------------------------------------
+airplane: 0.8510
+automobile: 0.9230
+bird: 0.7180
+cat: 0.6450
+deer: 0.8820
+dog: 0.7380
+frog: 0.9230
+horse: 0.9120
+ship: 0.8940
+truck: 0.9320

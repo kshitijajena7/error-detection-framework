@@ -1,0 +1,29 @@
+# Datasets
+data/raw/
+data/processed/
+data/dog_breeds/
+data/dog_processed/
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Models
+models/
+*.h5
+*.keras
+*.ckpt
+*.weights.h5
+
+# IDE
+.vscode/
+.idea/
+
+# Environment files
+.env
+.env.*
+
+# Archives
+results.zip
