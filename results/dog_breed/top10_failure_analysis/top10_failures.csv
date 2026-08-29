@@ -1,0 +1,11 @@
+sample_index,actual_class,predicted_class,confidence,error_category
+44,German_Shepherd,Siberian_Husky,0.9755544,High Confidence Wrong Prediction
+64,Labrador_Retriever,Siberian_Husky,0.9446756,High Confidence Wrong Prediction
+31,German_Shepherd,Golden_Retriever,0.9384719,High Confidence Wrong Prediction
+39,German_Shepherd,Golden_Retriever,0.9168549,High Confidence Wrong Prediction
+34,German_Shepherd,Doberman,0.9067811,High Confidence Wrong Prediction
+33,German_Shepherd,Doberman,0.8369078,High Confidence Wrong Prediction
+32,German_Shepherd,Doberman,0.80126995,High Confidence Wrong Prediction
+62,Labrador_Retriever,Doberman,0.7919306,High Confidence Wrong Prediction
+69,Labrador_Retriever,Siberian_Husky,0.7623587,High Confidence Wrong Prediction
+2,Alaskan_Malamute,Labrador_Retriever,0.75719297,High Confidence Wrong Prediction

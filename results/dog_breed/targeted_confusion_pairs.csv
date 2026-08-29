@@ -1,0 +1,14 @@
+pair,failure_count,percentage
+Doberman <-> German_Shepherd,11,18.96551724137931
+Alaskan_Malamute <-> Siberian_Husky,10,17.24137931034483
+Labrador_Retriever <-> Siberian_Husky,6,10.344827586206897
+German_Shepherd <-> Siberian_Husky,6,10.344827586206897
+German_Shepherd <-> Golden_Retriever,5,8.620689655172415
+German_Shepherd <-> Labrador_Retriever,4,6.896551724137931
+Doberman <-> Labrador_Retriever,4,6.896551724137931
+Alaskan_Malamute <-> Labrador_Retriever,4,6.896551724137931
+Alaskan_Malamute <-> Doberman,3,5.172413793103448
+Alaskan_Malamute <-> German_Shepherd,2,3.4482758620689653
+Doberman <-> Siberian_Husky,1,1.7241379310344827
+Golden_Retriever <-> Labrador_Retriever,1,1.7241379310344827
+Golden_Retriever <-> Siberian_Husky,1,1.7241379310344827

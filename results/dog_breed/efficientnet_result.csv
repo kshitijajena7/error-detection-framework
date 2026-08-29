@@ -1,0 +1,2 @@
+test_samples,baseline_accuracy,efficientnet_accuracy,baseline_failures,efficientnet_failures,accuracy_improvement,failure_reduction,wrong_to_correct,correct_to_wrong,wrong_to_wrong,correct_to_correct
+90,35.55555555555556,78.88888716697693,58,19,43.33333161142137,39,46,7,12,25

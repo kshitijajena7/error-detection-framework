@@ -1,787 +1,307 @@
-"""
-dog_breed_shap.py
-
-SHAP explainability for the dog-breed failure-analysis pipeline.
-
-Analyzes ONLY actual misclassified test samples identified by:
-    results/dog_breed/predictions_full.csv
-
-For each failure:
-    Actual breed -> Predicted breed
-    SHAP attribution map
-    SHAP overlay
-    Summary CSV / JSON / TXT
-
-Dataset:
-    967 dog images
-    10 breeds
-    128 x 128 x 3
-"""
-
 import os
-import sys
 import json
 import numpy as np
-
+import pandas as pd
+import tensorflow as tf
 import matplotlib
 matplotlib.use("Agg")
-
 import matplotlib.pyplot as plt
-import tensorflow as tf
+import shap
 
-# ------------------------------------------------------------------
-# PATHS
-# ------------------------------------------------------------------
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-SRC_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.dirname(SRC_DIR)
+DATA = os.path.join(ROOT, "data", "dog_breed_processed")
+MODEL = os.path.join(ROOT, "models", "dog_breed_cnn.h5")
+PRED = os.path.join(ROOT, "results", "dog_breed", "predictions_full.csv")
+OUTPUT_DIR = os.path.join( PROJECT_ROOT, "results", "dog_breed_shap")
+RES = os.path.join(ROOT, "results", "dog_breed")
 
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
-
-# ------------------------------------------------------------------
-# DOG BREED CLASS NAMES
-# ------------------------------------------------------------------
-
-CLASS_NAMES = [
-    "Beagle",
-    "Boxer",
-    "Bulldog",
-    "Dachshund",
+CLASSES = [
+    "Alaskan_Malamute",
+    "Doberman",
     "German_Shepherd",
     "Golden_Retriever",
     "Labrador_Retriever",
-    "Poodle",
-    "Rottweiler",
-    "Yorkshire_Terrier",
+    "Siberian_Husky"
 ]
 
-# ------------------------------------------------------------------
-# OPTIONAL SHAP IMPORT
-# ------------------------------------------------------------------
 
-try:
-    import shap
-    SHAP_AVAILABLE = True
-except ImportError:
-    SHAP_AVAILABLE = False
+def name(i):
+    return CLASSES[int(i)]
 
 
-# ------------------------------------------------------------------
-# PATHS
-# ------------------------------------------------------------------
+def main():
 
-PROCESSED_DIR = os.path.join(
-    PROJECT_ROOT,
-    "data",
-    "dog_processed"
-)
-
-MODEL_PATH = os.path.join(
-    PROJECT_ROOT,
-    "models",
-    "dog_breed_cnn.h5"
-)
-
-PREDICTIONS_PATH = os.path.join(
-    PROJECT_ROOT,
-    "results",
-    "dog_breed",
-    "predictions_full.csv"
-)
-
-OUTPUT_DIR = os.path.join(
-    PROJECT_ROOT,
-    "results",
-    "figures",
-    "dog_breeds",
-    "shap"
-)
-
-RESULTS_DIR = os.path.join(
-    PROJECT_ROOT,
-    "results",
-    "dog_breed"
-)
-
-
-# ------------------------------------------------------------------
-# HELPERS
-# ------------------------------------------------------------------
-
-def class_name(index):
-    index = int(index)
-
-    if 0 <= index < len(CLASS_NAMES):
-        return CLASS_NAMES[index]
-
-    return str(index)
-
-
-def load_test_data():
-    """
-    Load processed dog-breed test data.
-    """
-
-    print("[INFO] Loading processed dog-breed test data...")
-
-    x_path = os.path.join(
-        PROCESSED_DIR,
-        "x_test.npy"
-    )
-
-    y_path = os.path.join(
-        PROCESSED_DIR,
-        "y_test.npy"
-    )
-
-    if not os.path.exists(x_path):
-        raise FileNotFoundError(
-            f"Test data not found:\n{x_path}"
-        )
-
-    if not os.path.exists(y_path):
-        raise FileNotFoundError(
-            f"Test labels not found:\n{y_path}"
-        )
-
-    x_test = np.load(x_path)
-    y_test = np.load(y_path)
-
-    print(f"[INFO] Test samples: {len(x_test)}")
-    print(f"[INFO] Image shape: {x_test.shape[1:]}")
-
-    return x_test, y_test.flatten()
-
-
-def load_model():
-    """
-    Load trained dog-breed CNN.
-    """
-
-    print("[INFO] Loading trained dog-breed model...")
-
-    if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError(
-            f"Model not found:\n{MODEL_PATH}"
-        )
-
-    model = tf.keras.models.load_model(
-        MODEL_PATH,
-        compile=False
-    )
-
-    # Important for Keras Sequential models.
-    dummy = np.zeros(
-        (1, 128, 128, 3),
-        dtype=np.float32
-    )
-
-    _ = model(dummy, training=False)
-
-    print("[INFO] Model loaded.")
-
-    return model
-
-
-def load_predictions():
-    """
-    Load failure collector output.
-    """
-
-    print("[INFO] Loading prediction results...")
-
-    if not os.path.exists(PREDICTIONS_PATH):
-        raise FileNotFoundError(
-            "Prediction file not found:\n"
-            f"{PREDICTIONS_PATH}\n\n"
-            "Run first:\n"
-            "python src\\dog_breed_failure_collector.py"
-        )
-
-    import pandas as pd
-
-    df = pd.read_csv(PREDICTIONS_PATH)
-
-    print(f"[INFO] Total predictions: {len(df)}")
-
-    if "correct" not in df.columns:
-        raise ValueError(
-            "predictions_full.csv does not contain 'correct' column."
-        )
-
-    failures = df[df["correct"] == False].copy()
-
-    print(
-        f"[INFO] Actual failures: {len(failures)}"
-    )
-
-    return df, failures
-
-
-# ------------------------------------------------------------------
-# SHAP
-# ------------------------------------------------------------------
-
-def compute_shap_values(
-    model,
-    background,
-    image,
-    class_index
-):
-    """
-    Compute SHAP GradientExplainer values for one image.
-
-    Returns:
-        attribution map with shape (H, W, C)
-    """
-
-    if not SHAP_AVAILABLE:
-        raise ImportError(
-            "SHAP is not installed.\n"
-            "Install it with:\n"
-            "pip install shap"
-        )
-
-    background = np.asarray(
-        background,
-        dtype=np.float32
-    )
-
-    image_batch = np.asarray(
-        image[np.newaxis, ...],
-        dtype=np.float32
-    )
-
-    print(
-        f"[INFO] Computing SHAP for "
-        f"{class_name(class_index)}..."
-    )
-
-    explainer = shap.GradientExplainer(
-        model,
-        background
-    )
-
-    shap_values = explainer.shap_values(
-        image_batch
-    )
-
-    # SHAP version compatibility.
-    if isinstance(shap_values, list):
-
-        # Older SHAP:
-        # list of (N,H,W,C)
-        if len(shap_values) > class_index:
-            values = shap_values[class_index][0]
-
-        else:
-            raise RuntimeError(
-                "Requested class index is unavailable "
-                "in SHAP output."
-            )
-
-    else:
-
-        values = np.asarray(
-            shap_values
-        )
-
-        # Possible shape:
-        # (N,H,W,C,K)
-        if values.ndim == 5:
-            values = values[0, ..., class_index]
-
-        # Possible shape:
-        # (N,H,W,C)
-        elif values.ndim == 4:
-            values = values[0]
-
-        else:
-            raise RuntimeError(
-                f"Unexpected SHAP output shape: "
-                f"{values.shape}"
-            )
-
-    return values
-
-
-# ------------------------------------------------------------------
-# VISUALIZATION
-# ------------------------------------------------------------------
-
-def create_shap_overlay(
-    image,
-    shap_values
-):
-    """
-    Create normalized SHAP overlay.
-    """
-
-    attribution = shap_values.sum(axis=-1)
-
-    minimum = attribution.min()
-    maximum = attribution.max()
-
-    normalized = (
-        attribution - minimum
-    ) / (
-        maximum - minimum + 1e-8
-    )
-
-    cmap = plt.get_cmap("RdBu_r")
-
-    heatmap = cmap(
-        normalized
-    )[..., :3]
-
-    image = np.clip(
-        image,
-        0.0,
-        1.0
-    )
-
-    overlay = (
-        image * 0.60
-        +
-        heatmap * 0.40
-    )
-
-    return np.clip(
-        overlay,
-        0.0,
-        1.0
-    )
-
-
-def save_shap_figure(
-    image,
-    shap_values,
-    actual_index,
-    predicted_index,
-    sample_index,
-    confidence,
-    output_path
-):
-    """
-    Save:
-
-    Original image
-    SHAP attribution
-    SHAP overlay
-    """
-
-    attribution = shap_values.sum(axis=-1)
-
-    vmax = np.max(
-        np.abs(attribution)
-    ) + 1e-8
-
-    overlay = create_shap_overlay(
-        image,
-        shap_values
-    )
-
-    actual = class_name(actual_index)
-    predicted = class_name(predicted_index)
-
-    fig, axes = plt.subplots(
-        1,
-        3,
-        figsize=(12, 4)
-    )
-
-    # --------------------------------------------------------------
-    # ORIGINAL
-    # --------------------------------------------------------------
-
-    axes[0].imshow(
-        np.clip(image, 0, 1)
-    )
-
-    axes[0].set_title(
-        f"Original\nActual: {actual}",
-        fontsize=10
-    )
-
-    axes[0].axis("off")
-
-    # --------------------------------------------------------------
-    # SHAP
-    # --------------------------------------------------------------
-
-    im = axes[1].imshow(
-        attribution,
-        cmap="RdBu_r",
-        vmin=-vmax,
-        vmax=vmax
-    )
-
-    axes[1].set_title(
-        f"SHAP Attribution\nPredicted: {predicted}",
-        fontsize=10
-    )
-
-    axes[1].axis("off")
-
-    plt.colorbar(
-        im,
-        ax=axes[1],
-        fraction=0.046,
-        pad=0.04
-    )
-
-    # --------------------------------------------------------------
-    # OVERLAY
-    # --------------------------------------------------------------
-
-    axes[2].imshow(
-        overlay
-    )
-
-    axes[2].set_title(
-        "SHAP Overlay",
-        fontsize=10
-    )
-
-    axes[2].axis("off")
-
-    # --------------------------------------------------------------
-    # TITLE
-    # --------------------------------------------------------------
-
-    fig.suptitle(
-        f"SHAP Failure Explanation | "
-        f"Sample {sample_index} | "
-        f"{actual} → {predicted} | "
-        f"Confidence: {confidence:.4f}",
-        fontsize=11,
-        fontweight="bold"
-    )
-
-    plt.tight_layout()
-
-    plt.savefig(
-        output_path,
-        dpi=150,
-        bbox_inches="tight"
-    )
-
-    plt.close()
-
-
-# ------------------------------------------------------------------
-# MAIN
-# ------------------------------------------------------------------
-
-def run_shap():
-
-    print()
-    print("=" * 65)
+    print("\n" + "=" * 65)
     print("DOG BREED SHAP EXPLAINABILITY")
     print("=" * 65)
 
-    # --------------------------------------------------------------
-    # CHECK SHAP
-    # --------------------------------------------------------------
+    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(RES, exist_ok=True)
 
-    if not SHAP_AVAILABLE:
+    # ------------------------------------------------------------
+    # DATA
+    # ------------------------------------------------------------
 
-        print(
-            "\n[ERROR] SHAP is not installed."
-        )
+    x = np.load(os.path.join(DATA, "x_test.npy")).astype("float32")
+    y = np.load(os.path.join(DATA, "y_test.npy")).flatten()
 
-        print(
-            "Install it using:"
-        )
+    print(f"[INFO] SHAP version: {shap.__version__}")
+    print(f"[INFO] Test samples: {len(x)}")
+    print(f"[INFO] Image shape: {x.shape[1:]}")
+    print(f"[INFO] Classes: {CLASSES}")
 
-        print(
-            "pip install shap"
-        )
+    # ------------------------------------------------------------
+    # MODEL
+    # ------------------------------------------------------------
 
-        return
-
-    # --------------------------------------------------------------
-    # CREATE OUTPUT DIRECTORY
-    # --------------------------------------------------------------
-
-    os.makedirs(
-        OUTPUT_DIR,
-        exist_ok=True
+    model = tf.keras.models.load_model(
+        MODEL,
+        compile=False
     )
 
-    os.makedirs(
-        RESULTS_DIR,
-        exist_ok=True
-    )
+    model(np.zeros((1, 128, 128, 3), dtype="float32"))
 
-    # --------------------------------------------------------------
-    # LOAD DATA
-    # --------------------------------------------------------------
+    print("[INFO] Model loaded.")
+    print(f"[INFO] Model output shape: {model.output_shape}")
 
-    x_test, y_test = load_test_data()
+    # ------------------------------------------------------------
+    # PREDICTIONS
+    # ------------------------------------------------------------
 
-    # --------------------------------------------------------------
-    # LOAD MODEL
-    # --------------------------------------------------------------
+    df = pd.read_csv(PRED)
+    failures = df[df["correct"] == False].copy()
 
-    model = load_model()
+    print(f"[INFO] Prediction rows: {len(df)}")
+    print(f"[INFO] Current failures: {len(failures)}")
 
-    # --------------------------------------------------------------
-    # LOAD PREDICTIONS
-    # --------------------------------------------------------------
-
-    prediction_df, failures = load_predictions()
-
-    if len(failures) == 0:
-
-        print(
-            "\n[INFO] No misclassified samples found."
-        )
-
-        return
-
-    # --------------------------------------------------------------
-    # GENERATE MODEL PREDICTIONS
-    # --------------------------------------------------------------
-
-    print(
-        "[INFO] Generating model predictions..."
-    )
-
-    probabilities = model.predict(
-        x_test,
+    probs = model.predict(
+        x,
         batch_size=32,
         verbose=1
     )
 
-    predicted_classes = np.argmax(
-        probabilities,
-        axis=1
-    )
+    pred = np.argmax(probs, axis=1)
 
-    # --------------------------------------------------------------
-    # BACKGROUND DATA
-    # --------------------------------------------------------------
+    print(f"[INFO] Failures from model: {np.sum(y != pred)}")
 
-    # Use a small background set to keep CPU runtime reasonable.
-    rng = np.random.default_rng(42)
+    # ------------------------------------------------------------
+    # SHAP
+    # ------------------------------------------------------------
 
-    background_size = min(
-        20,
-        len(x_test)
-    )
+    GRID = 8
+    N_FEATURES = GRID * GRID
 
-    background_indices = rng.choice(
-        len(x_test),
-        size=background_size,
-        replace=False
-    )
+    def make_image(mask, original):
 
-    background = x_test[
-        background_indices
-    ]
+        img = original.copy()
+        base = original.mean(axis=(0, 1))
 
-    print(
-        f"[INFO] SHAP background images: "
-        f"{len(background)}"
-    )
+        h, w = original.shape[:2]
+        rh, rw = h // GRID, w // GRID
 
-    # --------------------------------------------------------------
-    # FAILURE LOOP
-    # --------------------------------------------------------------
+        for i in range(N_FEATURES):
 
-    summary = []
+            if mask[i] < 0.5:
 
-    print()
-    print(
-        f"[INFO] Generating SHAP for "
-        f"{len(failures)} actual failures..."
-    )
+                r = i // GRID
+                c = i % GRID
 
-    for failure_number, (_, row) in enumerate(
+                y1 = r * rh
+                y2 = h if r == GRID - 1 else (r + 1) * rh
+                x1 = c * rw
+                x2 = w if c == GRID - 1 else (c + 1) * rw
+
+                img[y1:y2, x1:x2] = base
+
+        return img
+
+    results = []
+
+    print("\n" + "=" * 65)
+    print(f"GENERATING SHAP FOR {len(failures)} FAILURES")
+    print("=" * 65)
+
+    for n, (_, row) in enumerate(
         failures.iterrows(),
         start=1
     ):
 
-        sample_index = int(
-            row["sample_index"]
-        ) if "sample_index" in row else int(
-            row.name
-        )
-
-        # Safety check.
-        if sample_index < 0 or sample_index >= len(x_test):
-
-            print(
-                f"[WARNING] Invalid sample index: "
-                f"{sample_index}"
-            )
-
-            continue
-
-        image = x_test[
-            sample_index
-        ]
-
-        actual_index = int(
-            y_test[sample_index]
-        )
-
-        predicted_index = int(
-            predicted_classes[sample_index]
-        )
-
-        confidence = float(
-            probabilities[
-                sample_index,
-                predicted_index
-            ]
-        )
-
-        actual = class_name(
-            actual_index
-        )
-
-        predicted = class_name(
-            predicted_index
-        )
-
-        print()
-        print(
-            f"[INFO] Processing failure "
-            f"{failure_number}: "
-            f"sample {sample_index}"
-        )
+        idx = int(row["sample_index"])
+        actual = int(y[idx])
+        predicted = int(pred[idx])
+        confidence = float(probs[idx, predicted])
 
         print(
-            f"       Actual    : {actual}"
+            f"\n[{n}/{len(failures)}] "
+            f"Sample {idx}: "
+            f"{name(actual)} -> {name(predicted)} "
+            f"({confidence:.2%})"
         )
 
-        print(
-            f"       Predicted : {predicted}"
+        original = x[idx]
+
+        def predict_fn(z):
+
+            images = np.array([
+                make_image(v, original)
+                for v in z
+            ])
+
+            return model.predict(
+                images,
+                verbose=0
+            )[:, predicted]
+
+        background = np.ones(
+            (1, N_FEATURES),
+            dtype="float32"
         )
 
-        print(
-            f"       Confidence: {confidence:.4f}"
+        sample = np.ones(
+            (1, N_FEATURES),
+            dtype="float32"
         )
 
-        # ----------------------------------------------------------
-        # SHAP
-        # ----------------------------------------------------------
-
-        shap_values = compute_shap_values(
-            model=model,
-            background=background,
-            image=image,
-            class_index=predicted_index
+        explainer = shap.KernelExplainer(
+            predict_fn,
+            background
         )
 
-        # ----------------------------------------------------------
+        sv = explainer.shap_values(
+            sample,
+            nsamples=100,
+            l1_reg="num_features(20)"
+        )
+
+        if isinstance(sv, list):
+            sv = sv[0]
+
+        sv = np.asarray(sv).reshape(-1)
+
+        # --------------------------------------------------------
+        # Convert 64 SHAP regions to image
+        # --------------------------------------------------------
+
+        h, w = original.shape[:2]
+        rh, rw = h // GRID, w // GRID
+
+        heat = np.zeros((h, w))
+
+        for i, value in enumerate(sv):
+
+            r = i // GRID
+            c = i % GRID
+
+            y1 = r * rh
+            y2 = h if r == GRID - 1 else (r + 1) * rh
+            x1 = c * rw
+            x2 = w if c == GRID - 1 else (c + 1) * rw
+
+            heat[y1:y2, x1:x2] = value
+
+        # --------------------------------------------------------
         # SAVE FIGURE
-        # ----------------------------------------------------------
+        # --------------------------------------------------------
 
-        output_file = os.path.join(
-            OUTPUT_DIR,
-            f"failure_{failure_number:02d}_"
-            f"sample_{sample_index:03d}.png"
+        vmax = np.max(np.abs(heat)) + 1e-8
+
+        fig, ax = plt.subplots(
+            1, 3,
+            figsize=(12, 4)
         )
 
-        save_shap_figure(
-            image=image,
-            shap_values=shap_values,
-            actual_index=actual_index,
-            predicted_index=predicted_index,
-            sample_index=sample_index,
-            confidence=confidence,
-            output_path=output_file
+        ax[0].imshow(original)
+        ax[0].set_title(
+            f"Original\nActual: {name(actual)}"
+        )
+        ax[0].axis("off")
+
+        im = ax[1].imshow(
+            heat,
+            cmap="RdBu_r",
+            vmin=-vmax,
+            vmax=vmax
+        )
+        ax[1].set_title(
+            f"SHAP\nPredicted: {name(predicted)}"
+        )
+        ax[1].axis("off")
+        plt.colorbar(im, ax=ax[1])
+
+        normalized = (
+            heat - heat.min()
+        ) / (
+            heat.max() - heat.min() + 1e-8
         )
 
-        print(
-            f"[SAVED] {output_file}"
+        cmap = plt.get_cmap("RdBu_r")
+        overlay = (
+            original * 0.6
+            + cmap(normalized)[..., :3] * 0.4
         )
 
-        # ----------------------------------------------------------
-        # SUMMARY
-        # ----------------------------------------------------------
+        ax[2].imshow(
+            np.clip(overlay, 0, 1)
+        )
+        ax[2].set_title("SHAP Overlay")
+        ax[2].axis("off")
 
-        attribution = shap_values.sum(
-            axis=-1
+        fig.suptitle(
+            f"SHAP Failure | Sample {idx} | "
+            f"{name(actual)} → {name(predicted)} | "
+            f"{confidence:.2%}"
         )
 
-        summary.append(
-            {
-                "failure_number":
-                    failure_number,
+        plt.tight_layout()
 
-                "sample_index":
-                    sample_index,
-
-                "actual_class":
-                    actual,
-
-                "predicted_class":
-                    predicted,
-
-                "confidence":
-                    confidence,
-
-                "shap_min":
-                    float(attribution.min()),
-
-                "shap_max":
-                    float(attribution.max()),
-
-                "shap_mean":
-                    float(attribution.mean()),
-
-                "shap_abs_mean":
-                    float(
-                        np.abs(
-                            attribution
-                        ).mean()
-                    ),
-
-                "figure":
-                    output_file,
-            }
+        outfile = os.path.join(
+            OUT,
+            f"failure_{n:02d}_sample_{idx:03d}.png"
         )
 
-    # --------------------------------------------------------------
-    # SAVE CSV
-    # --------------------------------------------------------------
+        plt.savefig(
+            outfile,
+            dpi=150,
+            bbox_inches="tight"
+        )
 
-    import pandas as pd
+        plt.close()
 
-    summary_df = pd.DataFrame(
-        summary
-    )
+        results.append({
+            "failure_number": n,
+            "sample_index": idx,
+            "actual_class": name(actual),
+            "predicted_class": name(predicted),
+            "confidence": confidence,
+            "shap_min": float(heat.min()),
+            "shap_max": float(heat.max()),
+            "shap_mean": float(heat.mean()),
+            "shap_abs_mean": float(np.abs(heat).mean()),
+            "figure": outfile
+        })
 
-    csv_path = os.path.join(
-        RESULTS_DIR,
-        "dog_breed_shap_summary.csv"
-    )
+        print(f"[SAVED] {outfile}")
 
-    summary_df.to_csv(
-        csv_path,
+    # ------------------------------------------------------------
+    # SAVE RESULTS
+    # ------------------------------------------------------------
+
+    result_df = pd.DataFrame(results)
+
+    result_df.to_csv(
+        os.path.join(
+            RES,
+            "dog_breed_shap_summary.csv"
+        ),
         index=False
     )
 
-    print(
-        f"\n[SAVED] {csv_path}"
-    )
-
-    # --------------------------------------------------------------
-    # SAVE JSON
-    # --------------------------------------------------------------
-
-    json_path = os.path.join(
-        RESULTS_DIR,
-        "dog_breed_shap_summary.json"
-    )
-
     with open(
-        json_path,
+        os.path.join(
+            RES,
+            "dog_breed_shap_summary.json"
+        ),
         "w",
         encoding="utf-8"
     ) as f:
@@ -789,118 +309,23 @@ def run_shap():
         json.dump(
             {
                 "dataset": "Dog Breed",
-                "total_test_samples":
-                    int(len(x_test)),
-                "total_failures":
-                    int(len(failures)),
-                "explained_failures":
-                    int(len(summary)),
-                "background_samples":
-                    int(background_size),
-                "explanations":
-                    summary,
+                "test_samples": len(x),
+                "failures": len(failures),
+                "explained": len(results),
+                "shap_regions": N_FEATURES
             },
             f,
             indent=2
         )
 
-    print(
-        f"[SAVED] {json_path}"
-    )
-
-    # --------------------------------------------------------------
-    # SAVE REPORT
-    # --------------------------------------------------------------
-
-    report_path = os.path.join(
-        RESULTS_DIR,
-        "dog_breed_shap_report.txt"
-    )
-
-    with open(
-        report_path,
-        "w",
-        encoding="utf-8"
-    ) as f:
-
-        f.write(
-            "DOG BREED SHAP EXPLAINABILITY REPORT\n"
-        )
-
-        f.write(
-            "=" * 60 + "\n\n"
-        )
-
-        f.write(
-            f"Test samples       : {len(x_test)}\n"
-        )
-
-        f.write(
-            f"Actual failures    : {len(failures)}\n"
-        )
-
-        f.write(
-            f"SHAP explanations  : {len(summary)}\n"
-        )
-
-        f.write(
-            f"Background samples : {background_size}\n\n"
-        )
-
-        for item in summary:
-
-            f.write(
-                f"Failure {item['failure_number']}\n"
-            )
-
-            f.write(
-                f"  Sample      : "
-                f"{item['sample_index']}\n"
-            )
-
-            f.write(
-                f"  Actual      : "
-                f"{item['actual_class']}\n"
-            )
-
-            f.write(
-                f"  Predicted   : "
-                f"{item['predicted_class']}\n"
-            )
-
-            f.write(
-                f"  Confidence  : "
-                f"{item['confidence']:.4f}\n"
-            )
-
-            f.write(
-                f"  SHAP |mean| : "
-                f"{item['shap_abs_mean']:.6f}\n\n"
-            )
-
-    print(
-        f"[SAVED] {report_path}"
-    )
-
-    # --------------------------------------------------------------
-    # FINAL
-    # --------------------------------------------------------------
-
-    print()
+    print("\n" + "=" * 65)
+    print("DOG BREED SHAP COMPLETED")
     print("=" * 65)
-    print("[SUCCESS] DOG BREED SHAP ANALYSIS COMPLETED")
-    print("=" * 65)
-
-    print(
-        f"[INFO] SHAP explanations generated: "
-        f"{len(summary)}"
-    )
-
-    print(
-        f"[INFO] Output directory:\n"
-        f"{OUTPUT_DIR}"
-    )
+    print(f"Test samples : {len(x)}")
+    print(f"Failures     : {len(failures)}")
+    print(f"SHAP created : {len(results)}")
+    print(f"Output       : {OUT}")
 
 
 if __name__ == "__main__":
-    run_shap()
+    main()

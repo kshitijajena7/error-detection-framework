@@ -1,14 +1,13 @@
-# Datasets
-data/raw/
-data/processed/
-data/dog_breeds/
-data/dog_processed/
-
 # Python environment
+env/
 venv/
 .venv/
 __pycache__/
 *.pyc
+
+# Datasets
+data/
+old_dataset/
 
 # Models
 models/
@@ -26,4 +25,22 @@ models/
 .env.*
 
 # Archives
-results.zip
+*.zip
+
+# Old / backup files
+shap_old/
+
+# Generated proof folders we don't need
+results/dog_breed/category_proofs/
+results/dog_breed/intervention/
+results/dog_breed/viva_handled_48/
+results/dog_breed_gradcam/
+results/dog_breed_shap/
+results/dog_failure_comparison/
+results/dog_failure_gallery/
+results/dog_breed/fixed_case_proofs/
+results/dog_breed/transfer_learning_failures/
+results/dog_breed/viva_proof_error.log
+
+# Temporary generated files
+results/dog_breed/viva_proof_error.log

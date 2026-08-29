@@ -1,45 +1,7 @@
 {
   "dataset": "Dog Breed",
-  "total_test_samples": 149,
-  "total_failures": 3,
-  "explained_failures": 3,
-  "background_samples": 20,
-  "explanations": [
-    {
-      "failure_number": 1,
-      "sample_index": 47,
-      "actual_class": "Dachshund",
-      "predicted_class": "Poodle",
-      "confidence": 0.35349908471107483,
-      "shap_min": -0.009651613188907504,
-      "shap_max": 0.014406348811462522,
-      "shap_mean": 8.970823582032993e-06,
-      "shap_abs_mean": 0.0008520279615558662,
-      "figure": "D:\\Error_detection_Project\\MachineLearningFailureAnalysis\\results\\figures\\dog_breeds\\shap\\failure_01_sample_047.png"
-    },
-    {
-      "failure_number": 2,
-      "sample_index": 57,
-      "actual_class": "Dachshund",
-      "predicted_class": "Poodle",
-      "confidence": 0.35349908471107483,
-      "shap_min": -0.010772740701213479,
-      "shap_max": 0.011379686882719398,
-      "shap_mean": 1.418108332286492e-05,
-      "shap_abs_mean": 0.0007328064050880038,
-      "figure": "D:\\Error_detection_Project\\MachineLearningFailureAnalysis\\results\\figures\\dog_breeds\\shap\\failure_02_sample_057.png"
-    },
-    {
-      "failure_number": 3,
-      "sample_index": 131,
-      "actual_class": "Rottweiler",
-      "predicted_class": "Poodle",
-      "confidence": 0.29173412919044495,
-      "shap_min": -0.013699567061848938,
-      "shap_max": 0.015545241418294609,
-      "shap_mean": 5.6414509054445155e-06,
-      "shap_abs_mean": 0.0011420130442151278,
-      "figure": "D:\\Error_detection_Project\\MachineLearningFailureAnalysis\\results\\figures\\dog_breeds\\shap\\failure_03_sample_131.png"
-    }
-  ]
+  "test_samples": 90,
+  "failures": 58,
+  "explained": 58,
+  "shap_regions": 64
 }

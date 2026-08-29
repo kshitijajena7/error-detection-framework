@@ -1,0 +1,11 @@
+sample_index,error_category,actual,before_prediction,after_prediction,before_correct,after_correct
+65,Similar Breed Error,Labrador_Retriever,Golden_Retriever,Golden_Retriever,False,False
+44,High Confidence Wrong Prediction,German_Shepherd,Siberian_Husky,Siberian_Husky,False,False
+64,High Confidence Wrong Prediction,Labrador_Retriever,Siberian_Husky,Siberian_Husky,False,False
+31,High Confidence Wrong Prediction,German_Shepherd,Golden_Retriever,Golden_Retriever,False,False
+17,Low Confidence Error,Doberman,Siberian_Husky,Siberian_Husky,False,False
+3,Low Confidence Error,Alaskan_Malamute,German_Shepherd,German_Shepherd,False,False
+67,Ambiguous Image Error,Labrador_Retriever,German_Shepherd,German_Shepherd,False,False
+27,Ambiguous Image Error,Doberman,German_Shepherd,German_Shepherd,False,False
+16,Other Classification Error,Doberman,German_Shepherd,German_Shepherd,False,False
+77,Other Classification Error,Siberian_Husky,Alaskan_Malamute,Alaskan_Malamute,False,False

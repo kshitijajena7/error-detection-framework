@@ -1,4 +1,0 @@
-failure_number,sample_index,actual_class,predicted_class,confidence,figure_path
-1,47,Dachshund,Poodle,0.35349908,results\figures\dog_breeds\gradcam\failure_01_sample_047.png
-2,57,Dachshund,Poodle,0.35349908,results\figures\dog_breeds\gradcam\failure_02_sample_057.png
-3,131,Rottweiler,Poodle,0.29173413,results\figures\dog_breeds\gradcam\failure_03_sample_131.png

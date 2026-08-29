@@ -1,0 +1,2 @@
+test_samples,baseline_accuracy,transfer_accuracy,baseline_failures,transfer_failures,accuracy_improvement,failure_reduction,wrong_to_correct,correct_to_wrong,wrong_to_wrong,correct_to_correct
+90,35.55555555555556,86.66666746139526,58,12,51.11111190583971,46,48,2,10,30
